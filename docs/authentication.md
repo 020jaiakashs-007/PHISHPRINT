@@ -1,9 +1,9 @@
-# Authentication foundation (Milestone 03D-A)
+# Authentication and sessions
 
-PHISHPRINT now has local username/password authentication backed by SQLite.
-Milestone 03D-A established the authentication foundation; analysis
-persistence and history endpoints are described in [api.md](./api.md). The
-existing `POST /api/v1/analyze` endpoint remains available anonymously.
+PHISHPRINT has local username/password authentication backed by SQLite.
+Analysis persistence and owner-scoped history endpoints are described in
+[api.md](./api.md). The `POST /api/v1/analyze` endpoint remains available
+anonymously.
 
 ## Database setup
 
@@ -69,10 +69,14 @@ avoids permanent account lockouts and bounds per-process Argon2 memory use.
 Deployments with multiple worker processes should also apply rate limits at a
 trusted reverse proxy.
 
-## Limitations
+## Frontend integration and limitations
 
-Authentication is implemented for the current SQLite/local application
-architecture, but this milestone has no email verification, password recovery,
-MFA, account-management UI, or frontend cookie/CSRF integration. Rate limits
-are process-local. HTTPS and a strong, stable CSRF secret are deployment
-requirements. This foundation has not been declared production-ready.
+The frontend supports registration, login, logout, current-account display,
+and protected workspace routes. It obtains the CSRF cookie and sends the
+matching header for registration, login, and logout. The HttpOnly session
+cookie is not copied into JavaScript storage. Profile editing, email
+verification, password recovery, and MFA are not implemented.
+
+Rate limits are process-local. HTTPS and a strong, stable CSRF secret are
+deployment requirements. This implementation has not been declared
+production-ready.

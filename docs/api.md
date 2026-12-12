@@ -37,11 +37,14 @@ message.
 }
 ```
 
-### Successful response
+### Successful response (illustrative values)
 
 HTTP 200 includes the orchestration checks and the scorer's structured result.
 An HTTP 200 response may have an `INCONCLUSIVE` verdict when one or more
 required checks are missing, unavailable, or insufficient.
+The identifiers, timestamps, scores, and findings in this example are
+illustrative; actual values depend on the submitted URL and the checks that
+complete.
 
 ```json
 {

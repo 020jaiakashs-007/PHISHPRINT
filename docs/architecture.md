@@ -1,16 +1,14 @@
 # PHISHPRINT architecture
 
-## Current milestone
+## Current implementation
 
-Milestone 01 establishes the frontend, API, and engine boundaries. Milestone
-02A adds deterministic URL parsing and hostname normalization. Milestone 02B
-adds offline domain-intelligence findings. Milestone 02C adds offline URL
-obfuscation findings. Milestone 03A adds unified analysis orchestration.
-Milestone 03B adds explainable risk scoring and a separate confidence
-assessment. Milestone 03D-A adds local user authentication and its SQLite
-schema. Milestone 03D-B adds centralized sanitization, and 03D-C persists
-sanitized results for authenticated users. Milestone 03D-D exposes
-owner-scoped analysis history APIs. Report generation is not implemented.
+The application has a React/TypeScript frontend, a FastAPI API, and a
+framework-independent Python analysis package. It supports offline URL
+parsing, domain and obfuscation indicators, orchestration, explainable risk
+scoring and confidence, local user authentication, sanitized persistence for
+authenticated analyses, and owner-scoped history list/detail/delete APIs.
+Public analysis remains available without authentication. Report export
+formats are not implemented.
 
 ## Runtime boundaries
 
@@ -28,9 +26,9 @@ owner-scoped analysis history APIs. Report generation is not implemented.
 - `backend/tests/` contains API and engine tests.
 
 The engine owns URL analysis, rule evaluation, risk scoring, and verdict
-selection. The backend will orchestrate calls, persist canonical results, and
-expose versioned API schemas. The frontend and report renderers will present
-those results rather than reproduce analysis logic.
+selection. The backend orchestrates calls, persists sanitized results for
+authenticated users, and exposes versioned API schemas. The frontend presents
+those results rather than reproducing analysis logic.
 
 The current parser uses Python's standard-library IDNA codec and `tldextract`
 with its bundled Public Suffix List snapshot. Network fetching and local
@@ -196,8 +194,10 @@ HTTP 422; request-validation errors do not echo user-supplied values.
 
 The route and engines make no HTTP requests, DNS lookups, or external
 reputation calls. URLs are not logged by the route. API request and response
-examples and error behavior are in [api.md](./api.md). The endpoint is
-connected to the frontend, and analysis results are not persisted.
+examples and error behavior are in [api.md](./api.md). The public scanner and
+authenticated workspace call this endpoint. Anonymous analysis results are
+not persisted; results associated with a valid session are sanitized and
+stored for the session owner.
 
 ## Configuration and local development
 
@@ -235,7 +235,10 @@ Authentication endpoints are under `/api/v1/auth`: `GET /csrf`,
 change the analysis route's response schema. Analysis requests remain
 available anonymously; only requests with a valid authenticated session are
 persisted. Analysis ownership is assigned from the authenticated session, not
-from request data. History APIs are not exposed in 03D-C.
+from request data. The frontend obtains the CSRF cookie and sends the matching
+header for unsafe cookie-authenticated requests. The account interface
+supports registration, login, account information, and sign-out; profile
+editing is not implemented.
 
 ## Centralized data sanitization (Milestone 03D-B)
 
@@ -279,7 +282,7 @@ engine checks and findings. Unique constraints prevent duplicate engine checks
 and finding positions per analysis. Range, status, severity, and text-length
 constraints complement validation through the existing `AnalysisResponse`
 Pydantic schema. Indexes support owner/timestamp and owner/status/timestamp
-access patterns for later history work.
+access patterns for history queries.
 
 `POST /api/v1/analyze` uses the existing optional authenticated-session
 dependency. Anonymous requests run the same analysis but do not write to the
@@ -295,8 +298,9 @@ Migrations are applied explicitly with `python -m alembic upgrade head`;
 application startup does not create or migrate tables. No raw submitted URL,
 session token, password, or unredacted evidence is intentionally stored.
 Sanitization remains heuristic, so this is not a guarantee that every
-previously unknown secret format will be removed. History, retrieval, deletion,
-and report endpoints remain out of scope.
+previously unknown secret format will be removed. Owner-scoped history listing,
+retrieval, and deletion are implemented. Report export endpoints are not
+implemented.
 
 Rate limiting is bounded but process-local. A multi-worker deployment should
 also configure rate limits at a trusted reverse proxy. This milestone is not
