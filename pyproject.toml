@@ -2,3 +2,5 @@
 testpaths = ["backend/tests"]
 pythonpath = ["backend"]
 addopts = "-ra"
+[tool.vercel]
+entrypoint = "backend.app.main:app"
