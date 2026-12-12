@@ -1,0 +1,1 @@
+"""PHISHPRINT API application."""
