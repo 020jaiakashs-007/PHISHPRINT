@@ -2,8 +2,8 @@
 
 **Investigate suspicious URLs through explainable, offline analysis.**
 
-PHISHPRINT is an open-source URL investigation application with a React
-frontend and a FastAPI backend. It examines URL structure and configured
+PHISHPRINT is a URL investigation application with a React frontend and a
+FastAPI backend. It examines URL structure and configured
 heuristic indicators, explains the evidence, and distinguishes risk
 classification from analysis confidence. It does not open the destination
 website.

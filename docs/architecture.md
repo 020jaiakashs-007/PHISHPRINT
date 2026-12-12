@@ -243,8 +243,8 @@ editing is not implemented.
 ## Centralized data sanitization (Milestone 03D-B)
 
 `app.security.sanitization` provides reusable URL, text, and nested-payload
-sanitization functions for API responses, logs, and future persistence
-boundaries. The analysis route applies recursive sanitization after risk
+sanitization functions for API responses, logs, and persistence boundaries.
+The analysis route applies recursive sanitization after risk
 scoring and before response validation. The original URL remains in memory
 only while the existing parser, engines, and scorer run; the engine and scoring
 algorithms are unchanged.
